@@ -10,6 +10,7 @@ export type ViewMode =
   | 'students'
   | 'quiz'
   | 'ads'
+  | 'adsImport'
   | 'adsCases'
   | 'adsReview'
   | 'adsAgent'
@@ -28,6 +29,7 @@ const VIEW_PATHS: Record<Exclude<ViewMode, 'chat'>, string> = {
   students: '/students',
   quiz: '/quiz',
   ads: '/ads',
+  adsImport: '/ads/import',
   adsCases: '/ads/cases',
   adsReview: '/ads/review',
   adsAgent: '/ads/agent',

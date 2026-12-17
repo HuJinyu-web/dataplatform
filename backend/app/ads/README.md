@@ -84,6 +84,11 @@ uv run python scripts/ads/run_pipeline.py --stage normalize,snapshot,oplog,evalu
 - `POST /api/ads/cases/{id}/review`（approved | rejected | modified，可带 reason_code / evidence / reason_text）
 - `GET  /api/ads/review/queue`
 - `GET  /api/ads/shadow/summary?sample_limit=`（影子模式：Agent 决策 vs 投手真实决策的一致率、分歧样本、7 条闸门通过率）
+- `GET  /api/ads/import/accounts`（可绑定的本地账户，接口导入演示模式用）
+- `GET/POST /api/ads/import/connections`、`DELETE /api/ads/import/connections/{id}`（商家后台授权，凭证脱敏存储）
+- `POST /api/ads/import/connections/{id}/sync`（`{"mode":"demo","days":30}`；demo 从本地 `operation_case` 复制，live 需实现平台连接器，未接入返回 501）
+- `GET  /api/ads/import/overview?connection_id=`（图表聚合：每日操作数 / 动作族 / 方向 / verdict / 账户分布）
+- `GET  /api/ads/import/records?connection_id=&family=&page=`（拉取到的操作记录分页）
 - `GET  /api/ads/playbooks`、`POST /api/ads/playbooks/refresh`
 - `GET  /api/ads/agent/proposals`、`POST /api/ads/agent/proposals/{id}/feedback`
 - `GET  /api/ads/eval/curves`

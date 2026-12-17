@@ -72,6 +72,59 @@ export async function getAdsPlaybooks(): Promise<any> {
   return data
 }
 
+// ---------------- 接口导入（商家后台授权 → 拉取操作记录 → 图表） ----------------
+
+export async function getImportConnections(): Promise<any> {
+  const { data } = await adsApi.get('/ads/import/connections')
+  return data
+}
+
+export async function createImportConnection(payload: {
+  platform: string
+  label: string
+  account_id?: string
+  region?: string
+  credentials?: Record<string, string>
+  customer_id?: string
+}): Promise<any> {
+  const { data } = await adsApi.post('/ads/import/connections', payload)
+  return data
+}
+
+export async function deleteImportConnection(id: number): Promise<any> {
+  const { data } = await adsApi.delete(`/ads/import/connections/${id}`)
+  return data
+}
+
+export async function getImportAccounts(): Promise<any> {
+  const { data } = await adsApi.get('/ads/import/accounts')
+  return data
+}
+
+export async function syncImportConnection(id: number, payload?: { mode?: string; days?: number }): Promise<any> {
+  const { data } = await adsApi.post(`/ads/import/connections/${id}/sync`, payload || { mode: 'demo', days: 30 })
+  return data
+}
+
+export async function getImportOverview(connectionId?: number): Promise<any> {
+  const { data } = await adsApi.get('/ads/import/overview', {
+    params: connectionId ? { connection_id: connectionId } : undefined,
+  })
+  return data
+}
+
+export async function getImportRecords(params?: {
+  connection_id?: number
+  family?: string
+  direction?: string
+  verdict?: string
+  page?: number
+  page_size?: number
+}): Promise<any> {
+  const { data } = await adsApi.get('/ads/import/records', { params })
+  return data
+}
+
 // ---------------- AI 广告投放助手 · 分析会话 / 产品分析审核 / 会议记录 ----------------
 
 export async function getAnalysisSessions(params?: {

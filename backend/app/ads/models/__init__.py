@@ -5,6 +5,7 @@ from .analysis import AnalysisMessage, AnalysisSession, MeetingRecord, ProductAn
 from .base import ADS_SCHEMA, AdsBase
 from .case import LabelReason, OperationCase, Playbook
 from .dims import ContextFact, DimAccount, DimOperationType, DimProduct, DimTargetSetting
+from .imports import ImportConnection, ImportRecord
 from .ods import OdsChangeEvent
 from .snapshot import FactPerformanceDaily, FactProductDaily, SnapshotEntityDaily
 

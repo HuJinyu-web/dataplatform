@@ -1,6 +1,5 @@
 import React, { useReducer, useState } from 'react'
 import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom'
-import Sidebar from './components/Sidebar'
 import PrimarySidebar from './components/PrimarySidebar'
 import ChatView from './components/ChatView'
 import SearchView from './components/SearchView'
@@ -13,6 +12,7 @@ import StudentManagement from './components/StudentManagement'
 import ExtractorView from './components/ExtractorView'
 import QuizView from './components/QuizView'
 import { AdsOverviewView, AdsCasesView, AdsReviewView, AdsAgentView, AdsEvalView } from './components/AdsViews'
+import AdsImportView from './components/AdsImportView'
 import AdsAnalysisView from './components/AdsAnalysisView'
 import AuditCenterView from './components/AuditCenterView'
 import LoginPage from './components/LoginPage'
@@ -56,6 +56,15 @@ function AppContent() {
 
   // 未登录时强制弹出登录页
   const loginVisible = showLogin || (!isAuthenticated && !isLoading)
+
+  React.useEffect(() => {
+    // 老系统（AI 销售）的聊天会话列表已下线：首页直接落到 ads 决策概览（仅在已登录后）
+    if (!isAuthenticated || isLoading) return
+    const p = location.pathname.replace(/\/+$/, '') || '/'
+    if (p === '/' || p === '/chat') {
+      navigate(buildViewPath('ads'), { replace: true })
+    }
+  }, [location.pathname, navigate, isAuthenticated, isLoading])
 
   React.useEffect(() => {
     if (viewMode !== 'chat' || !chatRouteState.sessionId) {
@@ -145,6 +154,7 @@ function AppContent() {
           onOpenStudents={() => openView('students')}
           onOpenQuiz={() => openView('quiz')}
           onOpenAds={() => openView('ads')}
+          onOpenAdsImport={() => openView('adsImport')}
           onOpenAdsCases={() => openView('adsCases')}
           onOpenAdsReview={() => openView('adsReview')}
           onOpenAdsAgent={() => openView('adsAgent')}
@@ -153,19 +163,6 @@ function AppContent() {
           onOpenAuditCenter={() => openView('auditCenter')}
           onLoginClick={() => setShowLogin(true)}
         />
-
-        {/* 会话列表 - Secondary Sidebar (仅在聊天视图显示) */}
-        {viewMode === 'chat' && (
-          <div className="w-80 flex-shrink-0">
-            <Sidebar
-              selectedSession={selectedSession}
-              onSelectSession={(session) => {
-                dispatchChatNavigation({ type: 'select-session', session })
-                navigate(buildChatPath(session.session_id))
-              }}
-            />
-          </div>
-        )}
 
         {/* 主内容区 - 防止溢出 */}
         <main className={layoutClasses.main}>
@@ -196,6 +193,8 @@ function AppContent() {
             <StudentManagement onClose={() => openView('chat')} />
           ) : viewMode === 'ads' ? (
             <AdsOverviewView />
+          ) : viewMode === 'adsImport' ? (
+            <AdsImportView />
           ) : viewMode === 'adsCases' ? (
             <AdsCasesView />
           ) : viewMode === 'adsReview' ? (

@@ -23,6 +23,7 @@ from app.ads.models import (
 )
 from app.ads.domain import config as domain_config
 from app.ads.services import evalkit, playbooks as playbook_service, review as review_service
+from app.ads.services import imports as imports_service
 from app.models.database import get_db
 
 router = APIRouter(prefix="/api/ads", tags=["ads"])
@@ -829,4 +830,143 @@ def delete_meeting_record(record_id: int, db: Session = Depends(get_db)):
     db.delete(m)
     db.commit()
     return {"deleted": record_id}
+
+
+# ============================================================
+# P8 接口导入：商家后台授权 → 拉取操作记录 → 图表
+# ============================================================
+class ImportConnectionCreate(BaseModel):
+    platform: str  # amazon_ads | google_ads
+    label: str
+    account_id: str | None = None
+    region: str | None = None
+    credentials: dict[str, Any] | None = None
+    customer_id: str | None = None  # 演示模式下绑定的本地账户
+
+
+class SyncRequest(BaseModel):
+    mode: str = "demo"  # demo | live
+    days: int = 30
+
+
+@router.get("/import/connections")
+def list_import_connections(db: Session = Depends(get_db)):
+    rows = imports_service.list_connections(db)
+    return [
+        {
+            "id": r.id,
+            "platform": r.platform,
+            "label": r.label,
+            "account_id": r.account_id,
+            "region": r.region,
+            "customer_id": r.customer_id,
+            "credentials_masked": r.credentials_masked,
+            "status": r.status,
+            "error_message": r.error_message,
+            "last_sync_at": r.last_sync_at.isoformat() if r.last_sync_at else None,
+            "sync_count": r.sync_count,
+            "stats": r.stats,
+            "created_at": r.created_at.isoformat() if r.created_at else None,
+        }
+        for r in rows
+    ]
+
+
+@router.post("/import/connections")
+def create_import_connection(payload: ImportConnectionCreate, db: Session = Depends(get_db)):
+    try:
+        conn = imports_service.create_connection(
+            db,
+            platform=payload.platform,
+            label=payload.label,
+            account_id=payload.account_id,
+            region=payload.region,
+            credentials=payload.credentials,
+            customer_id=payload.customer_id,
+        )
+        db.commit()
+        return {
+            "id": conn.id,
+            "platform": conn.platform,
+            "label": conn.label,
+            "account_id": conn.account_id,
+            "region": conn.region,
+            "customer_id": conn.customer_id,
+            "credentials_masked": conn.credentials_masked,
+            "status": conn.status,
+            "created_at": conn.created_at.isoformat() if conn.created_at else None,
+        }
+    except Exception as exc:  # noqa: BLE001
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.delete("/import/connections/{connection_id}")
+def delete_import_connection(connection_id: int, db: Session = Depends(get_db)):
+    try:
+        imports_service.delete_connection(db, connection_id)
+        db.commit()
+        return {"deleted": connection_id}
+    except Exception as exc:  # noqa: BLE001
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.get("/import/accounts")
+def list_import_demo_accounts(db: Session = Depends(get_db)):
+    return imports_service.list_demo_accounts(db)
+
+
+@router.post("/import/connections/{connection_id}/sync")
+def sync_import_connection(connection_id: int, payload: SyncRequest | None = None, db: Session = Depends(get_db)):
+    payload = payload or SyncRequest()
+    try:
+        result = imports_service.sync_connection(db, connection_id, mode=payload.mode, days=payload.days)
+        db.commit()
+        return result
+    except NotImplementedError as exc:
+        db.rollback()
+        raise HTTPException(status_code=501, detail=str(exc))
+    except (KeyError, ValueError) as exc:
+        db.rollback()
+        conn = imports_service.get_connection(db, connection_id)
+        if conn is not None:
+            conn.status = "error"
+            conn.error_message = str(exc)
+            db.commit()
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:  # noqa: BLE001
+        db.rollback()
+        conn = imports_service.get_connection(db, connection_id)
+        if conn is not None:
+            conn.status = "error"
+            conn.error_message = str(exc)
+            db.commit()
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+@router.get("/import/overview")
+def get_import_overview(connection_id: int | None = Query(default=None), db: Session = Depends(get_db)):
+    return imports_service.get_overview(db, connection_id=connection_id)
+
+
+@router.get("/import/records")
+def get_import_records(
+    connection_id: int | None = Query(default=None),
+    family: str | None = Query(default=None),
+    direction: str | None = Query(default=None),
+    verdict: str | None = Query(default=None),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=50, ge=1, le=500),
+    db: Session = Depends(get_db),
+):
+    return imports_service.list_records(
+        db,
+        connection_id,
+        family=family,
+        direction=direction,
+        verdict=verdict,
+        page=page,
+        page_size=page_size,
+    )
 

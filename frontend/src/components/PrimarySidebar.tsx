@@ -1,4 +1,4 @@
-import { MessageCircle, MessageSquare, Edit3, FolderOpen, Sparkles, Download, Search, User, Users, LogOut, Lightbulb, ClipboardList, BarChart3, ListChecks, ShieldCheck, Bot, TrendingUp } from 'lucide-react'
+import { MessageCircle, MessageSquare, User, LogOut, BarChart3, ListChecks, ShieldCheck, Bot, TrendingUp, Plug } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '../utils'
 import { useAuth } from '../contexts/AuthContext'
@@ -16,6 +16,7 @@ interface PrimarySidebarProps {
   onOpenStudents?: () => void
   onOpenQuiz?: () => void
   onOpenAds?: () => void
+  onOpenAdsImport?: () => void
   onOpenAdsCases?: () => void
   onOpenAdsReview?: () => void
   onOpenAdsAgent?: () => void
@@ -71,36 +72,20 @@ export default function PrimarySidebar(props: PrimarySidebarProps) {
           active={props.currentView === 'adsAnalysis'} 
           onClick={props.onOpenAdsAnalysis} 
         />
+        {props.onOpenAdsImport && (
+          <NavButton
+            icon={Plug}
+            label="接口导入"
+            active={props.currentView === 'adsImport'}
+            onClick={props.onOpenAdsImport}
+          />
+        )}
         <NavButton 
           icon={ShieldCheck} 
           label="审核中心" 
           active={props.currentView === 'auditCenter'} 
           onClick={props.onOpenAuditCenter} 
         />
-        {props.onOpenCustom && (
-          <NavButton 
-            icon={Edit3} 
-            label="自定义数据" 
-            active={props.currentView === 'custom'} 
-            onClick={props.onOpenCustom} 
-          />
-        )}
-        {props.onOpenExtractor && (
-          <NavButton 
-            icon={Lightbulb} 
-            label="知识提炼" 
-            active={props.currentView === 'extractor'} 
-            onClick={props.onOpenExtractor} 
-          />
-        )}
-        {props.onOpenMaterials && (
-          <NavButton 
-            icon={FolderOpen} 
-            label="资料库" 
-            active={props.currentView === 'materials'} 
-            onClick={props.onOpenMaterials} 
-          />
-        )}
         {props.onOpenAds && (
           <NavButton
             icon={BarChart3}
@@ -141,45 +126,10 @@ export default function PrimarySidebar(props: PrimarySidebarProps) {
             onClick={props.onOpenAdsEval}
           />
         )}
-        {props.onOpenStudents && (
-          <NavButton 
-            icon={Users} 
-            label="产品管理" 
-            active={props.currentView === 'students'} 
-            onClick={props.onOpenStudents} 
-          />
-        )}
-        {props.onOpenQuiz && (
-          <NavButton 
-            icon={ClipboardList} 
-            label="AI 考核" 
-            active={props.currentView === 'quiz'} 
-            onClick={props.onOpenQuiz} 
-          />
-        )}
-        <NavButton 
-          icon={Sparkles} 
-          label="AI 问答" 
-          active={props.currentView === 'ai'} 
-          onClick={props.onOpenAI} 
-        />
-        <NavButton 
-          icon={Download} 
-          label="导出数据" 
-          active={props.currentView === 'export'} 
-          onClick={props.onOpenExport} 
-        />
       </div>
 
       {/* Bottom Actions */}
       <div className="flex flex-col items-center gap-3 w-full pb-4">
-        <NavButton 
-          icon={Search} 
-          label="全局搜索" 
-          active={props.currentView === 'search'} 
-          onClick={props.onOpenSearch} 
-        />
-
         {/* User Profile / Login */}
         <div className="relative mt-2">
           {isAuthenticated ? (
