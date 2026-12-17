@@ -22,12 +22,14 @@ app/ads/
     learning.py   P6 理由库学习（签名记忆）
     evalkit.py    P6 golden set / 4 指标 / 6 轮学习曲线
     playbooks.py  playbook 库沉淀
+    analysis_gen.py 分析会话 / 产品分析生成
+    imports.py    P8 接口导入（授权脱敏存储 + 拉取操作记录 + 图表聚合）
     mock/         P1 数据工厂：master / lifecycle / timeseries / operator / auditor
   connectors/    P7 AdsConnector 协议 + MockFileConnector + GoogleAdsConnector 骨架
   routers/ads.py /api/ads/* API
 core/llm.py      统一 LLM 客户端（JSON + 校验重试 + 文件缓存 + offline 回放）
 migrations/      Alembic（只管理 ads schema）
-scripts/ads/     seed_mock_source / load_mock / run_pipeline / demo_prep / live_demo_run / review_batch / export_training
+scripts/ads/     seed_mock_source / load_mock / run_pipeline / demo_prep / live_demo_run / review_batch / export_training / seed_analysis / smoke_import
 ```
 
 ## 快速开始（在 `backend` 目录）
@@ -74,6 +76,8 @@ uv run python scripts/ads/run_pipeline.py --stage normalize,snapshot,oplog,evalu
 `snapshot_entity_daily / fact_performance_daily / fact_product_daily / ods_change_event`
 `operation_case / label_reason / playbook`
 `agent_proposal / eval_set / eval_case / eval_run / eval_result / label_cache / pipeline_run`
+`analysis_session / analysis_message / product_analysis / meeting_record`
+`import_connection / import_record`（接口导入：授权 + 拉取的操作记录）
 
 ## API（`/api/ads`）
 
