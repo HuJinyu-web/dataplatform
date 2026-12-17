@@ -1,4 +1,4 @@
-import { MessageCircle, Settings, Edit3, FolderOpen, Sparkles, Download, Search, User, Users, LogOut, Lightbulb, ClipboardList } from 'lucide-react'
+import { MessageCircle, MessageSquare, Edit3, FolderOpen, Sparkles, Download, Search, User, Users, LogOut, Lightbulb, ClipboardList, BarChart3, ListChecks, ShieldCheck, Bot, TrendingUp } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '../utils'
 import { useAuth } from '../contexts/AuthContext'
@@ -15,6 +15,13 @@ interface PrimarySidebarProps {
   onOpenMaterials?: () => void
   onOpenStudents?: () => void
   onOpenQuiz?: () => void
+  onOpenAds?: () => void
+  onOpenAdsCases?: () => void
+  onOpenAdsReview?: () => void
+  onOpenAdsAgent?: () => void
+  onOpenAdsEval?: () => void
+  onOpenAdsAnalysis?: () => void
+  onOpenAuditCenter?: () => void
   onLoginClick?: () => void
 }
 
@@ -59,19 +66,17 @@ export default function PrimarySidebar(props: PrimarySidebarProps) {
       {/* Nav Actions */}
       <div className="flex-1 flex flex-col items-center gap-3 w-full">
         <NavButton 
-          icon={MessageCircle} 
-          label="会话列表" 
-          active={props.currentView === 'chat'} 
-          onClick={props.onOpenChat} 
+          icon={MessageSquare} 
+          label="广告分析对话" 
+          active={props.currentView === 'adsAnalysis'} 
+          onClick={props.onOpenAdsAnalysis} 
         />
-        {props.onOpenAdmin && (
-          <NavButton 
-            icon={Settings} 
-            label="后台管理" 
-            active={props.currentView === 'admin'} 
-            onClick={props.onOpenAdmin} 
-          />
-        )}
+        <NavButton 
+          icon={ShieldCheck} 
+          label="审核中心" 
+          active={props.currentView === 'auditCenter'} 
+          onClick={props.onOpenAuditCenter} 
+        />
         {props.onOpenCustom && (
           <NavButton 
             icon={Edit3} 
@@ -91,15 +96,55 @@ export default function PrimarySidebar(props: PrimarySidebarProps) {
         {props.onOpenMaterials && (
           <NavButton 
             icon={FolderOpen} 
-            label="素材库" 
+            label="资料库" 
             active={props.currentView === 'materials'} 
             onClick={props.onOpenMaterials} 
+          />
+        )}
+        {props.onOpenAds && (
+          <NavButton
+            icon={BarChart3}
+            label="决策概览"
+            active={props.currentView === 'ads'}
+            onClick={props.onOpenAds}
+          />
+        )}
+        {props.onOpenAdsCases && (
+          <NavButton
+            icon={ListChecks}
+            label="操作案例"
+            active={props.currentView === 'adsCases'}
+            onClick={props.onOpenAdsCases}
+          />
+        )}
+        {props.onOpenAdsReview && (
+          <NavButton
+            icon={ShieldCheck}
+            label="审核队列"
+            active={props.currentView === 'adsReview'}
+            onClick={props.onOpenAdsReview}
+          />
+        )}
+        {props.onOpenAdsAgent && (
+          <NavButton
+            icon={Bot}
+            label="Agent 评审"
+            active={props.currentView === 'adsAgent'}
+            onClick={props.onOpenAdsAgent}
+          />
+        )}
+        {props.onOpenAdsEval && (
+          <NavButton
+            icon={TrendingUp}
+            label="学习曲线"
+            active={props.currentView === 'adsEval'}
+            onClick={props.onOpenAdsEval}
           />
         )}
         {props.onOpenStudents && (
           <NavButton 
             icon={Users} 
-            label="学生管理" 
+            label="产品管理" 
             active={props.currentView === 'students'} 
             onClick={props.onOpenStudents} 
           />

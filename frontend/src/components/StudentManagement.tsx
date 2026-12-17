@@ -275,7 +275,7 @@ export default function StudentManagement({ onClose }: StudentManagementProps) {
       <header className="flex-shrink-0 px-8 py-6 border-b border-dark-600/50 bg-dark-900/50 backdrop-blur-xl relative z-10 flex items-center justify-between">
         <div>
           <div className="flex items-center gap-4">
-            <h1 className="text-2xl font-bold text-white tracking-tight">学生管理</h1>
+            <h1 className="text-2xl font-bold text-white tracking-tight">产品管理</h1>
             <span className="px-2.5 py-1 rounded-full bg-accent-primary/20 text-accent-primary text-xs font-medium border border-accent-primary/20">
               数据看板 (高级版)
             </span>

@@ -1,0 +1,67 @@
+# 操作分类本体：动作族 × 方向 × 层级
+# code 规范：<family>.<direction>.<level>
+#
+# risk / exec_mode 是「低风险自动 / 高风险人工」的执行边界：
+#   exec_mode: block  → 永不自动执行，闸门全过也只能进人工审批（可逆性差 / 经济影响大）
+#   exec_mode: shadow → 允许进入影子模拟，不真实下发；人工确认后才人工执行
+#   exec_mode: auto   → 闸门 7 条全过且当日次数未超上限时可自动执行（仅限可逆的暂停）
+#   reversible: false → 该操作一旦执行不可回滚，任何情况下都不允许自动执行
+version: "2026-12-17"
+
+families:
+  budget: 预算
+  bid: 出价
+  status: 开关状态
+  targeting: 定向
+  keyword: 关键词
+  creative: 创意素材
+  structure: 账户结构
+
+exec_modes:
+  block: 高风险，禁止自动执行，仅人工审批后人工操作
+  shadow: 影子模式，Agent 只提议不执行
+  auto: 低风险可逆操作，闸门全过可自动执行
+
+operations:
+  - { code: budget.increase.campaign, family: budget, direction: increase, level: campaign, label: 提高 Campaign 预算, risk: high, exec_mode: block, reversible: true }
+  - { code: budget.decrease.campaign, family: budget, direction: decrease, level: campaign, label: 降低 Campaign 预算, risk: high, exec_mode: block, reversible: true }
+  - { code: bid.increase.campaign, family: bid, direction: increase, level: campaign, label: 提高 Campaign 出价目标, risk: medium, exec_mode: shadow, reversible: true }
+  - { code: bid.decrease.campaign, family: bid, direction: decrease, level: campaign, label: 降低 Campaign 出价目标, risk: medium, exec_mode: shadow, reversible: true }
+  - { code: bid.increase.ad_group, family: bid, direction: increase, level: ad_group, label: 提高 AdGroup 出价, risk: medium, exec_mode: shadow, reversible: true }
+  - { code: bid.decrease.ad_group, family: bid, direction: decrease, level: ad_group, label: 降低 AdGroup 出价, risk: medium, exec_mode: shadow, reversible: true }
+  - { code: bid.increase.keyword, family: bid, direction: increase, level: keyword, label: 提高关键词出价, risk: low, exec_mode: shadow, reversible: true }
+  - { code: bid.decrease.keyword, family: bid, direction: decrease, level: keyword, label: 降低关键词出价, risk: low, exec_mode: shadow, reversible: true }
+  - { code: status.pause.campaign, family: status, direction: pause, level: campaign, label: 暂停 Campaign, risk: medium, exec_mode: shadow, reversible: true }
+  - { code: status.pause.ad_group, family: status, direction: pause, level: ad_group, label: 暂停 AdGroup, risk: low, exec_mode: auto, reversible: true }
+  - { code: status.pause.ad, family: status, direction: pause, level: ad, label: 暂停 Ad, risk: low, exec_mode: auto, reversible: true }
+  - { code: status.pause.keyword, family: status, direction: pause, level: keyword, label: 暂停关键词, risk: low, exec_mode: auto, reversible: true }
+  - { code: status.enable.campaign, family: status, direction: enable, level: campaign, label: 恢复 Campaign, risk: medium, exec_mode: shadow, reversible: true }
+  - { code: status.enable.ad_group, family: status, direction: enable, level: ad_group, label: 恢复 AdGroup, risk: medium, exec_mode: shadow, reversible: true }
+  - { code: status.enable.ad, family: status, direction: enable, level: ad, label: 恢复 Ad, risk: low, exec_mode: shadow, reversible: true }
+  - { code: status.enable.keyword, family: status, direction: enable, level: keyword, label: 恢复关键词, risk: low, exec_mode: shadow, reversible: true }
+  - { code: targeting.change.campaign, family: targeting, direction: change, level: campaign, label: 调整 Campaign 定向, risk: high, exec_mode: block, reversible: true }
+  - { code: targeting.change.ad_group, family: targeting, direction: change, level: ad_group, label: 调整 AdGroup 定向, risk: high, exec_mode: block, reversible: true }
+  - { code: keyword.add.keyword, family: keyword, direction: add, level: keyword, label: 新增关键词, risk: low, exec_mode: shadow, reversible: true }
+  - { code: keyword.change.keyword, family: keyword, direction: change, level: keyword, label: 调整关键词匹配方式, risk: medium, exec_mode: shadow, reversible: true }
+  - { code: creative.change.ad, family: creative, direction: change, level: ad, label: 修改广告创意, risk: low, exec_mode: shadow, reversible: true }
+  - { code: creative.add.ad, family: creative, direction: add, level: ad, label: 新增广告, risk: low, exec_mode: shadow, reversible: true }
+  - { code: structure.create.campaign, family: structure, direction: add, level: campaign, label: 新建 Campaign, risk: medium, exec_mode: shadow, reversible: true }
+  - { code: structure.remove.campaign, family: structure, direction: remove, level: campaign, label: 删除 Campaign, risk: high, exec_mode: block, reversible: false }
+  - { code: structure.create.ad_group, family: structure, direction: add, level: ad_group, label: 新建 AdGroup, risk: low, exec_mode: shadow, reversible: true }
+  - { code: structure.remove.ad_group, family: structure, direction: remove, level: ad_group, label: 删除 AdGroup, risk: high, exec_mode: block, reversible: false }
+  - { code: structure.remove.ad, family: structure, direction: remove, level: ad, label: 删除广告, risk: high, exec_mode: block, reversible: false }
+  - { code: structure.remove.keyword, family: structure, direction: remove, level: keyword, label: 删除关键词, risk: high, exec_mode: block, reversible: false }
+
+# Agent 提议层面的动作（ACTION_BY_CAUSE 的输出）→ 执行模式。
+# 这里的键是 Agent 的建议动作，不是账户上真实发生的操作码。
+agent_actions:
+  budget.increase.campaign: { display: 提高预算, risk: high, exec_mode: block }
+  budget.decrease.campaign: { display: 降低预算, risk: high, exec_mode: block }
+  bid.increase: { display: 提出价, risk: medium, exec_mode: shadow }
+  bid.decrease: { display: 降出价, risk: medium, exec_mode: shadow }
+  status.pause: { display: 暂停, risk: low, exec_mode: shadow }
+  status.enable: { display: 恢复, risk: medium, exec_mode: shadow }
+  creative.change.ad: { display: 换素材, risk: low, exec_mode: shadow }
+  keyword.change.match_type: { display: 收紧匹配, risk: medium, exec_mode: shadow }
+  targeting.change: { display: 调定向, risk: high, exec_mode: block }
+  observe: { display: 仅观察, risk: low, exec_mode: shadow }

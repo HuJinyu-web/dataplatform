@@ -1,0 +1,10 @@
+# 效果评估口径
+version: "2026-12-17"
+
+gross_margin: 0.30          # 账户平均毛利，用于把 ROAS 换算成利润
+windows: [7, 14, 28]
+maturity_days: 14           # 操作后 ≥14 天才认为数据成熟
+
+verdict:
+  positive_threshold: 0.02
+  negative_threshold: -0.02

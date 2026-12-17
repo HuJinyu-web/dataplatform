@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { FileText, Image as ImageIcon, Upload, Download, Search, X, FolderOpen, File, FileType2, Eye, Trash2, Loader2, AlertTriangle, Pencil, Check, ChevronLeft, ChevronRight, FolderPlus, Folder, Undo2, RotateCcw, Minus, Plus, Copy, ClipboardCheck, Tag, Link2, Unlink2 } from 'lucide-react'
 import { Material } from '../types'
+import { uploadMeetingRecord, getMeetingRecords } from '../adsApi'
 import { cn } from '../utils'
 import { getErrorMessage } from '../utils/errorMessage'
 import { useToast } from '../contexts/ToastContext'
@@ -910,6 +911,43 @@ export default function MaterialView({ onClose }: { onClose: () => void }) {
   const [searchQuery, setSearchQuery] = useState('')
   const [activeTab, setActiveTab] = useState<'home' | 'course' | 'report' | 'brand' | 'upload'>('home')
   const [uploading, setUploading] = useState(false)
+  // 会议记录（AI 广告投放助手 · 资料库）
+  const [meetingRecords, setMeetingRecords] = useState<Array<any>>([])
+  const [meetingFile, setMeetingFile] = useState<File | null>(null)
+  const [meetingUploading, setMeetingUploading] = useState(false)
+  const meetingInputRef = useRef<HTMLInputElement | null>(null)
+
+  const loadMeetingRecords = useCallback(async () => {
+    try {
+      const data = await getMeetingRecords()
+      setMeetingRecords(data.items || [])
+    } catch {
+      setMeetingRecords([])
+    }
+  }, [])
+
+  useEffect(() => {
+    loadMeetingRecords()
+  }, [loadMeetingRecords])
+
+  const handleMeetingUpload = async () => {
+    if (!meetingFile) return
+    setMeetingUploading(true)
+    try {
+      const form = new FormData()
+      form.append('file', meetingFile)
+      form.append('title', meetingFile.name.replace(/\.[^.]+$/, ''))
+      await uploadMeetingRecord(form)
+      showToast('会议记录已上传', 'success')
+      setMeetingFile(null)
+      if (meetingInputRef.current) meetingInputRef.current.value = ''
+      await loadMeetingRecords()
+    } catch (err: any) {
+      showToast(getErrorMessage(err, '会议记录上传失败'), 'error')
+    } finally {
+      setMeetingUploading(false)
+    }
+  }
   const [previewItem, setPreviewItem] = useState<Material | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { showToast } = useToast()
@@ -1437,12 +1475,12 @@ export default function MaterialView({ onClose }: { onClose: () => void }) {
       <header className="flex-shrink-0 z-10 sticky top-0 bg-[#060e20]/90 backdrop-blur-md flex justify-between items-center w-full px-8 py-6">
         <div className="flex flex-col">
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-semibold text-white tracking-tight">素材库</h1>
+            <h1 className="text-2xl font-semibold text-white tracking-tight">资料库</h1>
             <button onClick={onClose} className="p-1 rounded-full hover:bg-white/10 text-gray-400 transition ml-2">
               <X size={20} />
             </button>
           </div>
-          <p className="text-gray-400 text-sm mt-1">课程文档、话术脚本、成交海报下载区</p>
+          <p className="text-gray-400 text-sm mt-1">会议记录、报告、图片与素材下载区</p>
         </div>
         
         <div className="flex items-center space-x-6">
@@ -1499,6 +1537,60 @@ export default function MaterialView({ onClose }: { onClose: () => void }) {
           </button>
         </div>
       </header>
+
+      {/* 会议记录上传 */}
+      <section className="px-8 z-10 mb-4 flex flex-col gap-3">
+        <div className="rounded-xl border border-dark-600 bg-[#0b1526] p-4 flex flex-col gap-3">
+          <div className="flex items-center gap-2">
+            <FileText size={14} className="text-accent-secondary" />
+            <span className="text-xs font-semibold text-white">会议记录上传</span>
+            <span className="ml-auto text-[11px] text-gray-500">AI 广告投放助手 · 资料库</span>
+          </div>
+          <p className="text-[11px] text-gray-500 mb-0">
+            支持 .txt / .md，记录广告投放会议、周会纪要，内容将接入审核中心的人工复核。
+          </p>
+          <div className="flex items-center gap-2">
+            <input
+              type="file"
+              accept=".txt,.md"
+              ref={meetingInputRef}
+              onChange={(e) => {
+                const f = e.target.files?.[0] ?? null
+                setMeetingFile(f)
+              }}
+              className="hidden"
+            />
+            <button
+              onClick={() => meetingInputRef.current?.click()}
+              disabled={meetingUploading || !!meetingFile ? meetingUploading : false}
+              className="bg-dark-700 border border-dark-600 rounded px-3 py-1.5 text-xs text-gray-200 hover:bg-dark-600 disabled:opacity-50 transition"
+            >
+              {meetingFile ? meetingFile.name : '选择文件'}
+            </button>
+            <button
+              onClick={handleMeetingUpload}
+              disabled={meetingUploading || !meetingFile}
+              className="bg-accent-primary text-white rounded px-3 py-1.5 text-xs font-medium hover:bg-accent-secondary disabled:opacity-50 transition"
+            >
+              上传到审核中心
+            </button>
+          </div>
+          {meetingUploading && <span className="text-xs text-gray-400">上传中…</span>}
+          <ul className="max-h-[140px] overflow-y-auto space-y-1.5">
+            {meetingRecords.length === 0 ? (
+              <li className="text-[11px] text-gray-500">暂无会议记录</li>
+            ) : (
+              meetingRecords.slice(0, 6).map((m: any) => (
+                <li key={m.id} className="flex items-center gap-2 text-[11px]">
+                  <span className="text-gray-300">{m.title}</span>
+                  {m.meeting_date && <span className="text-gray-600">· {m.meeting_date}</span>}
+                  <span className="ml-auto text-gray-600">{m.file_size} B</span>
+                </li>
+              ))
+            )}
+          </ul>
+        </div>
+      </section>
 
       {/* Tabs */}
       <div className="px-8 flex-shrink-0 z-10 w-full mb-6 relative">

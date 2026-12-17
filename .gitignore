@@ -139,6 +139,9 @@ aiwxchat.db
 postgres_data/
 pgdata/
 
+# ==================== Generated ====================
+mock_data/
+
 # ==================== Logs ====================
 *.log
 logs/

@@ -1,0 +1,46 @@
+# 执行闸门：7 条全过才允许自动执行，否则 block / shadow。
+# 阈值全部配置化，gates.py 不写死数字。
+version: "2026-12-17"
+
+# 自动执行的总开关与当日上限（设计 6.2）
+auto_execute:
+  enabled: false            # 本期演示环境不开真实下发
+  max_per_day: 5
+  cooldown_days_per_entity: 14
+  max_budget_change_pct: 0.30
+  max_bid_change_pct: 0.20
+  forbidden_actions:        # 即使闸门全过也禁止自动执行
+    - structure.remove.campaign
+    - structure.remove.ad_group
+    - structure.remove.ad
+    - structure.remove.keyword
+
+gates:
+  - id: data_maturity
+    label: 数据成熟（T+14 已回填）
+    enabled: true
+    params: { maturity_days: 14 }
+  - id: evidence_complete
+    label: 前后窗口指标与 verdict 完整
+    enabled: true
+    params: {}
+  - id: label_ready
+    label: 根因已定且非放弃类
+    enabled: true
+    params: { exclude_causes: [insufficient_data, normal_fluctuation] }
+  - id: action_allowed
+    label: 动作在策略表内且与根因一致
+    enabled: true
+    params: {}
+  - id: bounds_guard
+    label: 改动幅度护栏
+    enabled: true
+    params: { max_change_pct: 0.50 }
+  - id: risk_guard
+    label: 风险闸门（不向已验证负向的方向加码）
+    enabled: true
+    params: { min_confidence: 0.50 }
+  - id: review_cleared
+    label: 已过人工审核
+    enabled: true
+    params: { allow_status: [approved, modified, auto_approved] }

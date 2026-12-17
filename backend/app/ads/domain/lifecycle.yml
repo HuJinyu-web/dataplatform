@@ -1,0 +1,20 @@
+# 生命周期判定口径
+version: "2026-12-17"
+
+stages:
+  launch:
+    max_days: 30
+    max_orders: 10
+  growth:
+    min_days: 30
+    max_days: 90
+    min_roas_ratio: 1.1
+  mature:
+    min_days: 90
+    min_roas_ratio: 1.3
+  decline:
+    window_days: 14
+    drop_ratio_14d: 0.3
+
+learning:
+  campaign_learning_days: 14

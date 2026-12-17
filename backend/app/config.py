@@ -64,6 +64,19 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 30
     refresh_token_expire_days: int = 7
     
+    # ==================== Google Ads 决策中台 ====================
+    ads_enabled: bool = True
+    ads_schema: str = "ads"
+    ads_llm_profile: str = "deepseek"          # deepseek | openai
+    ads_llm_model: str = ""                    # 空则用 profile 默认模型
+    ads_offline: bool = False                  # True: 只读缓存，缓存未命中抛 OfflineCacheMiss
+    ads_cache_dir: str = "../mock_data/cache"
+    ads_data_maturity_days: int = 14
+    ads_review_auto_confidence: float = 0.85   # >= 此值且规则与 LLM 一致 -> 抽检 5%
+    ads_review_mid_confidence: float = 0.50    # >= 此值 -> 抽检 30%；低于 -> 人工 100%
+    ads_review_auto_sample_rate: float = 0.05
+    ads_review_mid_sample_rate: float = 0.30
+
     # 服务配置
     api_host: str = "0.0.0.0"
     api_port: int = 8000

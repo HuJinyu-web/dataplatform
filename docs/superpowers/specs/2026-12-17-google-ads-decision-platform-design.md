@@ -59,9 +59,28 @@ Google Ads 按点击日期归因，转化会在之后数天到数周陆续回填
 
 **结论：** 日期以账户时区为准再转 UTC；金额统一 micros → decimal → 折 USD；绝不在业务 SQL 里散着做单位换算。
 
-### 2.4 API 访问等级是项目风险
+### 2.4 配额与访问等级（官方数字，2026-12）
 
-Test Account / Basic（约 15k ops/天）/ Standard 三级，Standard 需申请审核，通常要求有真实投放与 MCC。
+Google Ads API 是**官方授权的 pull API**，不是爬虫：鉴权用 OAuth2 + developer token，没有验证码、没有 IP 封禁、没有反爬风控。会被卡住的只有配额、访问等级、OAuth 配置三件事。
+
+**每日配额（按 developer token）**：
+
+| 访问等级 | 每日 API 操作数 |
+|---|---|
+| Test | 15,000（仅测试账户） |
+| Explorer | 2,880（生产账户）/ 15,000（测试账户） |
+| Basic | 15,000（测试与生产账户均可） |
+| Standard | 不限（生产账户） |
+
+**关键细节**：
+- 一次 `Search`/`SearchStream` 请求记 **1 次操作**，与返回多少行、多少批无关；有效 page token 的翻页不计数
+- 有独立 QPS 限流（按 customer ID 与 Google Cloud 项目分别做 token bucket），超限返回 `RESOURCE_TEMPORARILY_EXHAUSTED`，需指数退避 + jitter
+- 单条 gRPC 响应 ≤ 64 MB；`IN` 条件 ≤ 20,000 项；单次 mutate ≤ 10,000 操作
+- `change_event`：查询窗口必须在过去 30 天内；必须带 `LIMIT`，单次 ≤ 10,000 行（按时间戳翻页）；变更最多延迟约 3 分钟可见；**Google Ads Editor 的改动不出现在 change_event 中**，需用 `change_status` 补
+
+**容量核算**：每日快照约 6~8 次 SearchStream（campaign / ad_group / ad / keyword_view / ad_group_ad / campaign_budget），3 账户 ≈ 20~30 次/天，Basic 的 15,000/天有几百倍余量。180 天回补若按天跑约 4,000 次，同样在额度内。
+
+**真正的风险不是技术，是审批**：Standard 访问需要申请审核且通常要求已有真实投放与 MCC；OAuth consent screen 若停留在 Testing 状态，refresh token 只有 7 天有效期 —— 每日定时任务会在一周后静默失效。要么把应用切到 Production，要么用服务账号（domain-wide delegation）。
 
 **结论：** 演示路径与落地路径分离。演示用 mock，落地再接真 API，两者共用同一 `SourceConnector` 接口。
 

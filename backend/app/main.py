@@ -88,6 +88,11 @@ app.include_router(students.router)
 app.include_router(extractor.router)
 app.include_router(quiz.router)
 
+if settings.ads_enabled:
+    from app.ads.routers import ads as ads_router
+
+    app.include_router(ads_router.router)
+
 
 @app.get("/")
 def root():

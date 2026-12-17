@@ -1,0 +1,12 @@
+# 目标公式（本期不启用自动计算；保留接口与公式文本，target_setting 仍以人工设定为准）
+version: "2026-12-17"
+enabled: false
+
+formulas:
+  breakeven_roas: "1 / gross_margin"
+  target_roas: "breakeven_roas * (1 + target_profit_margin)"
+  target_cpa: "avg_order_value * gross_margin * acceptable_cac_ratio"
+
+defaults:
+  target_profit_margin: 0.20
+  acceptable_cac_ratio: 0.50

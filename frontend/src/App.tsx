@@ -12,6 +12,9 @@ import MaterialView from './components/MaterialView'
 import StudentManagement from './components/StudentManagement'
 import ExtractorView from './components/ExtractorView'
 import QuizView from './components/QuizView'
+import { AdsOverviewView, AdsCasesView, AdsReviewView, AdsAgentView, AdsEvalView } from './components/AdsViews'
+import AdsAnalysisView from './components/AdsAnalysisView'
+import AuditCenterView from './components/AuditCenterView'
 import LoginPage from './components/LoginPage'
 import ToastContainer from './components/Toast'
 import { ToastProvider, useToast } from './contexts/ToastContext'
@@ -141,6 +144,13 @@ function AppContent() {
           onOpenMaterials={() => openView('materials')}
           onOpenStudents={() => openView('students')}
           onOpenQuiz={() => openView('quiz')}
+          onOpenAds={() => openView('ads')}
+          onOpenAdsCases={() => openView('adsCases')}
+          onOpenAdsReview={() => openView('adsReview')}
+          onOpenAdsAgent={() => openView('adsAgent')}
+          onOpenAdsEval={() => openView('adsEval')}
+          onOpenAdsAnalysis={() => openView('adsAnalysis')}
+          onOpenAuditCenter={() => openView('auditCenter')}
           onLoginClick={() => setShowLogin(true)}
         />
 
@@ -184,6 +194,20 @@ function AppContent() {
             <QuizView onClose={() => openView('chat')} />
           ) : viewMode === 'students' ? (
             <StudentManagement onClose={() => openView('chat')} />
+          ) : viewMode === 'ads' ? (
+            <AdsOverviewView />
+          ) : viewMode === 'adsCases' ? (
+            <AdsCasesView />
+          ) : viewMode === 'adsReview' ? (
+            <AdsReviewView />
+          ) : viewMode === 'adsAgent' ? (
+            <AdsAgentView />
+          ) : viewMode === 'adsEval' ? (
+            <AdsEvalView />
+          ) : viewMode === 'adsAnalysis' ? (
+            <AdsAnalysisView />
+          ) : viewMode === 'auditCenter' ? (
+            <AuditCenterView />
           ) : selectedSession ? (
             <ChatView
               session={selectedSession}
@@ -234,10 +258,10 @@ function EmptyState() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
           </svg>
         </div>
-        <h2 className="text-4xl font-extrabold tracking-tighter text-white mb-3">AiWxChat</h2>
-        <h3 className="text-xl text-accent-primary font-medium mb-6">销售课程 AI 知识库</h3>
+        <h2 className="text-4xl font-extrabold tracking-tighter text-white mb-3">AI ADs</h2>
+        <h3 className="text-xl text-accent-primary font-medium mb-6">面向投手的 AI 广告投放助手</h3>
         <p className="text-gray-500 text-base leading-relaxed mb-10 font-light">
-          ← 点击左侧会话查看聊天记录
+          ← 从左侧「广告分析对话」开始，或查看决策概览 / 审核中心
         </p>
       </div>
     </div>

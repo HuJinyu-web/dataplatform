@@ -1,0 +1,71 @@
+# 症状 / 根因 / 意图 词表与阈值（阈值全部配置化，代码不写死）
+version: "2026-12-17"
+
+symptoms:
+  - code: tracking_broken
+    label: 转化追踪异常
+    rule: { metric: conversions, op: "==", value: 0, min_days: 7, cost_multiple_of_target_cpa: 2.0, flag: tracking_broken }
+  - code: stockout
+    label: 库存断货
+    rule: { context_fact: stockout }
+  - code: budget_limited
+    label: 预算受限
+    rule: { metric: search_budget_lost_is, op: ">=", value: 0.20 }
+  - code: rank_limited
+    label: 排名受限
+    rule: { metric: search_rank_lost_is, op: ">=", value: 0.50 }
+  - code: zero_conversion
+    label: 零转化高花费
+    rule: { metric: conversions, op: "==", value: 0, min_days: 7, cost_multiple_of_target_cpa: 2.0, exclude_flags: [tracking_broken] }
+  - code: low_roas
+    label: ROAS 低于目标
+    rule: { metric: roas, op: "<", ratio_to_target: 0.8, min_days: 7 }
+  - code: low_ctr
+    label: CTR 偏低
+    rule: { metric: ctr, op: "<", relative_to_baseline: 0.5 }
+  - code: value_drop
+    label: 转化价值下滑
+    rule: { metric: conversions_value, op: drop_pct, value: 0.30 }
+  - code: immature_data
+    label: 数据未成熟
+    rule: { maturity_days_lt: 14 }
+
+causes:
+  - { code: tracking_broken, label: 转化追踪异常, from_symptoms: [tracking_broken] }
+  - { code: stockout, label: 商品断货, from_symptoms: [stockout] }
+  - { code: budget_limited, label: 预算受限, from_symptoms: [budget_limited] }
+  - { code: zero_conversion, label: 零转化高花费, from_symptoms: [zero_conversion] }
+  - { code: roas_below_target, label: ROAS 不达标, from_symptoms: [low_roas] }
+  - { code: rank_limited, label: 排名受限, from_symptoms: [rank_limited] }
+  - { code: low_ctr, label: CTR 偏低, from_symptoms: [low_ctr] }
+  - { code: value_drop, label: 转化价值下滑, from_symptoms: [value_drop] }
+  - { code: keyword_mismatch, label: 关键词匹配不精准, from_symptoms: [] }
+  - { code: audience_saturation, label: 人群饱和, from_symptoms: [] }
+  - { code: growth_opportunity, label: 增长机会, from_symptoms: [] }
+  - { code: insufficient_data, label: 数据不足以下结论, from_symptoms: [immature_data] }
+  - { code: normal_fluctuation, label: 正常波动, from_symptoms: [] }
+
+intents:
+  - { code: growth_expand, label: 放量增长 }
+  - { code: stop_loss, label: 止血止亏 }
+  - { code: cost_control, label: 控本降本 }
+  - { code: budget_realloc, label: 预算再分配 }
+  - { code: cleanup, label: 清理低效 }
+  - { code: test_creative, label: 素材测试 }
+  - { code: compliance_risk, label: 合规风险 }
+  - { code: seasonal_capture, label: 大促机会 }
+  - { code: other, label: 其它 }
+
+# 人工审核时可勾选的「支撑证据」指标词表（审核界面据此渲染复选项）
+evidence_metrics:
+  - { code: cost_7d, label: 近 7 天花费 }
+  - { code: cost_14d, label: 近 14 天花费 }
+  - { code: conversions_7d, label: 近 7 天转化数 }
+  - { code: conversions_14d, label: 近 14 天转化数 }
+  - { code: conversions_value_14d, label: 近 14 天转化价值 }
+  - { code: roas_14d, label: 近 14 天 ROAS }
+  - { code: ctr_14d, label: 近 14 天 CTR }
+  - { code: budget_lost_is_14d, label: 近 14 天预算受限占比 }
+  - { code: rank_lost_is_14d, label: 近 14 天排名受限占比 }
+  - { code: lifecycle_stage, label: 生命周期阶段 }
+  - { code: external_context, label: 外部上下文（断货/大促/竞品） }

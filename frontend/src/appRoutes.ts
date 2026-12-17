@@ -9,6 +9,13 @@ export type ViewMode =
   | 'materials'
   | 'students'
   | 'quiz'
+  | 'ads'
+  | 'adsCases'
+  | 'adsReview'
+  | 'adsAgent'
+  | 'adsEval'
+  | 'adsAnalysis'
+  | 'auditCenter'
 
 const VIEW_PATHS: Record<Exclude<ViewMode, 'chat'>, string> = {
   search: '/search',
@@ -20,6 +27,13 @@ const VIEW_PATHS: Record<Exclude<ViewMode, 'chat'>, string> = {
   materials: '/materials',
   students: '/students',
   quiz: '/quiz',
+  ads: '/ads',
+  adsCases: '/ads/cases',
+  adsReview: '/ads/review',
+  adsAgent: '/ads/agent',
+  adsEval: '/ads/eval',
+  adsAnalysis: '/ads/analysis',
+  auditCenter: '/ads/audit',
 }
 
 export const getViewModeFromPath = (pathname: string): ViewMode => {
